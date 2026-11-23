@@ -15,6 +15,8 @@ const DEFAULT_DESTINATIONS = [
 const DESTINATION_IDS = DEFAULT_DESTINATIONS.map(destination => destination.id);
 const GUIDE_CATEGORIES = ['eat', 'visit', 'shopping', 'tips'];
 const MAX_DESTINATIONS = 100;
+// Generous safety cap so one entry can't fill storage; long Google Maps links fit easily.
+const MAX_ITEM_LENGTH = 2000;
 
 function isAdminPasswordValid(req) {
   const supplied = req.headers['x-admin-password'];
@@ -120,7 +122,7 @@ function validateGuide(input) {
     for (const category of GUIDE_CATEGORIES) {
       const items = hotel.lists[category];
       if (!Array.isArray(items) || items.length > 20
-        || items.some(item => typeof item !== 'string' || item.trim().length > 200)) return null;
+        ||         items.some(item => typeof item !== 'string' || item.trim().length > MAX_ITEM_LENGTH)) return null;
       lists[category] = items.map(item => item.trim()).filter(Boolean);
     }
     hotels.push({ name: hotelName, location, lists });

@@ -1301,8 +1301,8 @@
           category,
           data[category].split(/\r?\n/).map(item => item.trim()).filter(Boolean).slice(0, 20)
         ]));
-        if (Object.values(lists).some(items => items.some(item => item.length > 200))) {
-          showToast('Each hotel recommendation must be 200 characters or fewer.');
+        if (Object.values(lists).some(items => items.some(item => item.length > 2000))) {
+          showToast('Each hotel recommendation must be 2,000 characters or fewer.');
           return null;
         }
         return {
