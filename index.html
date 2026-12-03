@@ -94,6 +94,8 @@
     .guide-category ul { margin: 0; padding: 0 18px 15px 37px; color: var(--muted); line-height: 1.7; }
     .guide-category li + li { margin-top: 5px; }
     .guide-empty { color: var(--muted); }
+    .guide-link { margin-left: 4px; text-decoration: none; font-size: .95em; }
+    .guide-link:hover, .guide-link:focus-visible { filter: brightness(1.2); outline: none; }
     .hotel-parts { display: grid; gap: 14px; }
     .hotel-part { padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,254,250,.55); }
     .hotel-part > summary { cursor: pointer; color: var(--green); font: 600 20px var(--serif); }
@@ -1218,12 +1220,36 @@
     function renderDestinationGuide() {
       const guide = activeGuide();
       document.getElementById('guideTitle').textContent = [activeDestinationName(), activeDestinationCountry()].filter(Boolean).join(', ');
+      // Show recommendation text as written, with each web link turned into a small 🔗 sign.
+      const fillItem = (item, text) => {
+        const parts = text.split(/(https?:\/\/[^\s]+)/g);
+        parts.forEach(part => {
+          if (!/^https?:\/\//.test(part)) {
+            if (part) item.append(document.createTextNode(part));
+            return;
+          }
+          const trailing = part.match(/[.,;:!?)\]]+$/)?.[0] || '';
+          const href = normalizeWebUrl(trailing ? part.slice(0, -trailing.length) : part);
+          if (!href) { item.append(document.createTextNode(part)); return; }
+          const link = document.createElement('a');
+          link.href = href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'guide-link';
+          link.textContent = '🔗';
+          link.title = 'Open link';
+          link.setAttribute('aria-label', 'Open link in a new tab');
+          item.append(link);
+          if (trailing) item.append(document.createTextNode(trailing));
+        });
+      };
       const renderList = (elementId, items, placeholder) => {
         const list = document.getElementById(elementId);
         list.replaceChildren();
         (items.length ? items : [placeholder]).forEach(text => {
           const item = document.createElement('li');
-          item.textContent = text;
+          if (items.length) fillItem(item, text);
+          else item.textContent = text;
           if (!items.length) item.className = 'guide-empty';
           list.append(item);
         });
