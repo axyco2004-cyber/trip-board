@@ -278,23 +278,6 @@
       <h2 id="destinationHeading">Layover destinations</h2>
       <p class="destination-intro">Destination menu, hotel guides and places are shared and editable by anyone with this link.</p>
       <div class="destination-grid" id="destinationGrid" role="group" aria-label="Choose a destination"></div>
-      <details class="guide-editor destination-admin" id="destinationAdmin" open>
-        <summary>Manage destination menu</summary>
-        <p class="field-hint">Anyone with this link can add, rename, or remove destinations. Removed destinations keep their guide in storage.</p>
-        <div id="destinationAdminTools">
-          <p class="comment-admin-status" id="destinationAdminStatus" role="status" hidden></p>
-          <form id="destinationRenameForm">
-            <div class="field"><label for="destinationRenameSelect">Destination to rename</label><select id="destinationRenameSelect" name="destinationId"></select></div>
-            <div class="field"><label for="destinationRenameInput">Menu name *</label><input id="destinationRenameInput" name="name" required maxlength="60"></div>
-            <div class="guide-save-row"><button type="submit" class="button button-green">Save destination name</button></div>
-          </form>
-          <form id="destinationCreateForm" style="margin-top:20px">
-            <div class="field"><label for="newDestinationName">New destination name *</label><input id="newDestinationName" name="name" required maxlength="60" placeholder="Copenhagen"></div>
-            <div class="field"><label for="newDestinationCountry">Country or area</label><input id="newDestinationCountry" name="country" maxlength="60" placeholder="Denmark"></div>
-            <div class="guide-save-row"><button type="submit" class="button button-green">Add destination</button></div>
-          </form>
-        </div>
-      </details>
     </section>
     <section class="destination-guide" aria-labelledby="guideTitle">
       <header class="destination-guide-header">
@@ -314,6 +297,23 @@
         </form>
       </details>
     </section>
+    <details class="guide-editor destination-admin" id="destinationAdmin" open>
+      <summary>Manage destination menu</summary>
+      <p class="field-hint">Anyone with this link can add, rename, or remove destinations. Removed destinations keep their guide in storage.</p>
+      <div id="destinationAdminTools">
+        <p class="comment-admin-status" id="destinationAdminStatus" role="status" hidden></p>
+        <form id="destinationRenameForm">
+          <div class="field"><label for="destinationRenameSelect">Destination to rename</label><select id="destinationRenameSelect" name="destinationId"></select></div>
+          <div class="field"><label for="destinationRenameInput">Menu name *</label><input id="destinationRenameInput" name="name" required maxlength="60"></div>
+          <div class="guide-save-row"><button type="submit" class="button button-green">Save destination name</button></div>
+        </form>
+        <form id="destinationCreateForm" style="margin-top:20px">
+          <div class="field"><label for="newDestinationName">New destination name *</label><input id="newDestinationName" name="name" required maxlength="60" placeholder="Copenhagen"></div>
+          <div class="field"><label for="newDestinationCountry">Country or area</label><input id="newDestinationCountry" name="country" maxlength="60" placeholder="Denmark"></div>
+          <div class="guide-save-row"><button type="submit" class="button button-green">Add destination</button></div>
+        </form>
+      </div>
+    </details>
   </main>
   <div class="modal-backdrop" id="modalBackdrop" role="presentation">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
