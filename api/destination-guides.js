@@ -1,4 +1,4 @@
-const { createHash, timingSafeEqual } = require('node:crypto');
+const { createHash } = require('node:crypto');
 
 const BOARD_KEY = 'ca2026:destination-guides';
 const DESTINATIONS_KEY = 'ca2026:destination-catalog';
@@ -18,20 +18,10 @@ const MAX_DESTINATIONS = 100;
 // Generous safety cap so one entry can't fill storage; long Google Maps links fit easily.
 const MAX_ITEM_LENGTH = 2000;
 
-function isAdminPasswordValid(req) {
-  const supplied = req.headers['x-admin-password'];
-  if (typeof process.env.CA2026_ADMIN_PASSWORD !== 'string'
-    || process.env.CA2026_ADMIN_PASSWORD.length < 16
-    || typeof supplied !== 'string') return false;
-  const expectedHash = createHash('sha256').update(process.env.CA2026_ADMIN_PASSWORD).digest();
-  const suppliedHash = createHash('sha256').update(supplied).digest();
-  return timingSafeEqual(expectedHash, suppliedHash);
-}
-
 function setHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Password');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Cache-Control', 'no-store');
 }
 
@@ -122,7 +112,7 @@ function validateGuide(input) {
     for (const category of GUIDE_CATEGORIES) {
       const items = hotel.lists[category];
       if (!Array.isArray(items) || items.length > 20
-        ||         items.some(item => typeof item !== 'string' || item.trim().length > MAX_ITEM_LENGTH)) return null;
+        || items.some(item => typeof item !== 'string' || item.trim().length > MAX_ITEM_LENGTH)) return null;
       lists[category] = items.map(item => item.trim()).filter(Boolean);
     }
     hotels.push({ name: hotelName, location, lists });
@@ -229,21 +219,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'POST') {
       const body = parseBody(req);
-      if (body?.adminAction === 'verify') {
-        if (!await rateLimit(req)) return sendError(res, 429, 'Too many admin attempts. Please try again later.');
-        if (typeof process.env.CA2026_ADMIN_PASSWORD !== 'string'
-          || process.env.CA2026_ADMIN_PASSWORD.length < 16) {
-          return sendError(res, 503, 'Destination admin access is not configured.');
-        }
-        if (!isAdminPasswordValid(req)) return sendError(res, 401, 'Admin password is incorrect.');
-        return res.status(200).json({ authorized: true });
-      }
       if (['createDestination', 'renameDestination', 'deleteDestination'].includes(body?.adminAction)) {
-        if (typeof process.env.CA2026_ADMIN_PASSWORD !== 'string'
-          || process.env.CA2026_ADMIN_PASSWORD.length < 16) {
-          return sendError(res, 503, 'Destination admin access is not configured.');
-        }
-        if (!isAdminPasswordValid(req)) return sendError(res, 401, 'Admin password is incorrect.');
         if (!await rateLimit(req)) return sendError(res, 429, 'Too many board edits. Please try again later.');
 
         const catalogValue = await redisCommand('GET', DESTINATIONS_KEY);

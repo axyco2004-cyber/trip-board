@@ -94,7 +94,7 @@
     .guide-category ul { margin: 0; padding: 0 18px 15px 37px; color: var(--muted); line-height: 1.7; }
     .guide-category li + li { margin-top: 5px; }
     .guide-empty { color: var(--muted); }
-    .guide-link { margin-left: 4px; text-decoration: none; font-size: .95em; }
+    .guide-link { margin-left: 4px; text-decoration: none; display: inline-block; vertical-align: -3px; line-height: 1; }
     .guide-link:hover, .guide-link:focus-visible { filter: brightness(1.2); outline: none; }
     .hotel-parts { display: grid; gap: 14px; }
     .hotel-part { padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,254,250,.55); }
@@ -255,10 +255,9 @@
     <div class="top-actions">
       <button class="button button-quiet" id="exportButton" title="Download a backup of this trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>Backup</button>
       <details class="admin-nav" id="adminNav">
-        <summary class="button button-quiet">Admin access</summary>
-        <nav class="admin-nav-menu" aria-label="Admin access">
+        <summary class="button button-quiet">Destinations</summary>
+        <nav class="admin-nav-menu" aria-label="Destinations">
           <a href="#destinationAdmin">Destination menu</a>
-          <a href="#commentAdmin">Comments</a>
         </nav>
       </details>
       <button class="button button-green" id="shareButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M8 12h8m-4-4v8"/></svg>Share trip</button>
@@ -278,18 +277,13 @@
     </section>
     <section class="destination-picker" aria-labelledby="destinationHeading">
       <h2 id="destinationHeading">Layover destinations</h2>
-      <p class="destination-intro">Destination menu names and additions are managed by an admin. Hotel guides, places and crew are shared and editable by anyone with this link. Tips and comments are shared too.</p>
+      <p class="destination-intro">Destination menu names and additions are managed by an admin. Hotel guides, places and crew are shared and editable by anyone with this link.</p>
       <div class="destination-grid" id="destinationGrid" role="group" aria-label="Choose a destination"></div>
       <details class="guide-editor destination-admin" id="destinationAdmin" open>
-        <summary>Admin: manage destination menu</summary>
-        <p class="field-hint">Add, rename, or remove destinations from the menu. Removed destinations keep their guide and comments in storage. This panel stays open. Use the same admin password configured privately in Vercel as CA2026_ADMIN_PASSWORD.</p>
-        <form class="comment-admin-form" id="destinationAdminAuthForm">
-          <div class="field"><label for="destinationAdminPassword">Admin password</label><input id="destinationAdminPassword" name="password" type="password" required autocomplete="current-password"></div>
-          <button class="button button-outline" id="destinationAdminSubmit" type="submit">Unlock destination admin</button>
-          <button class="button button-outline" id="destinationAdminLock" type="button" hidden>Lock</button>
-        </form>
-        <p class="comment-admin-status" id="destinationAdminStatus" role="status" hidden></p>
-        <div id="destinationAdminTools" hidden>
+        <summary>Manage destination menu</summary>
+        <p class="field-hint">Anyone with this link can add, rename, or remove destinations. Removed destinations keep their guide in storage.</p>
+        <div id="destinationAdminTools">
+          <p class="comment-admin-status" id="destinationAdminStatus" role="status" hidden></p>
           <form id="destinationRenameForm">
             <div class="field"><label for="destinationRenameSelect">Destination to rename</label><select id="destinationRenameSelect" name="destinationId"></select></div>
             <div class="field"><label for="destinationRenameInput">Menu name *</label><input id="destinationRenameInput" name="name" required maxlength="60"></div>
@@ -321,50 +315,6 @@
         </form>
       </details>
     </section>
-    <section class="session-board" aria-labelledby="sessionHeading">
-      <h2 id="sessionHeading">Tips &amp; comments</h2>
-      <p class="session-intro">Share a tip or comment with the crew. Posts sync across devices and are visible to everyone with the trip link. Anyone can delete any post.</p>
-      <details class="comment-admin" id="commentAdmin" open>
-        <summary>Admin: edit or delete any comment</summary>
-        <p class="field-hint">Unlock to edit any comment. Delete buttons are available to everyone on all posts, old and new.</p>
-        <form class="comment-admin-form" id="commentAdminForm">
-          <div class="field"><label for="commentAdminPassword">Admin password</label><input id="commentAdminPassword" name="password" type="password" required autocomplete="current-password"></div>
-          <button class="button button-outline" id="commentAdminSubmit" type="submit">Unlock admin controls</button>
-          <button class="button button-outline" id="commentAdminLock" type="button" hidden>Lock</button>
-        </form>
-        <span class="field-hint">The password is configured privately in Vercel as CA2026_ADMIN_PASSWORD.</span>
-        <p class="comment-admin-status" id="commentAdminStatus" role="status" hidden></p>
-      </details>
-      <form class="session-form" id="sessionForm">
-        <div class="field"><label for="sessionAuthor">Your name *</label><input id="sessionAuthor" name="author" required maxlength="50" placeholder="Name from the crew"></div>
-        <div class="field"><label for="sessionType">Post type</label><select id="sessionType" name="type"><option value="tip">Tip</option><option value="comment">Comment</option></select></div>
-        <div class="field"><label for="sessionDestination">Destination</label><select id="sessionDestination" name="destination"></select></div>
-        <div class="field"><label for="sessionHotel">Hotel</label><select id="sessionHotel" name="hotel"><option value="general">General</option><option value="1">Hotel 1</option><option value="2">Hotel 2</option></select></div>
-        <div class="field field-message"><label for="sessionText">Tip or comment *</label><textarea id="sessionText" name="text" required maxlength="800" placeholder="Write a tip or comment for the crew..."></textarea></div>
-        <button class="button button-green session-submit" type="submit">Post to session</button>
-      </form>
-      <div class="session-posts" id="sessionPosts" aria-live="polite"></div>
-    </section>
-    <section class="stats" aria-label="Places by category">
-      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v10m14-10v10M3 20h18M4 10l2-6h12l2 6M9 10v4m6-4v4"/></svg></div><div><div class="stat-num" id="eatCount">0</div><div class="stat-label">Places to eat</div></div></div>
-      <div class="stat"><div class="stat-icon" style="background:#f4e9e2;color:#a35c43"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 12H5L4 8Zm4 0a4 4 0 0 1 8 0"/><path d="M9 12v4m6-4v4"/></svg></div><div><div class="stat-num" id="shopCount">0</div><div class="stat-label">Shops & markets</div></div></div>
-      <div class="stat"><div class="stat-icon" style="background:#f5edcf;color:#967427"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></div><div><div class="stat-num" id="visitCount">0</div><div class="stat-label">Worth a visit</div></div></div>
-    </section>
-    <div class="content">
-      <section class="main-list">
-        <div class="section-top"><h2>Our little list <span class="count-label" id="totalLabel"></span></h2><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" placeholder="Find a place..." aria-label="Search places"></label></div>
-        <div class="filters" role="tablist" aria-label="Place categories">
-          <button class="filter active" data-filter="all" role="tab">Everything</button><button class="filter" data-filter="eat" role="tab">Eat</button><button class="filter" data-filter="shop" role="tab">Shop</button><button class="filter" data-filter="visit" role="tab">Visit</button>
-        </div>
-        <div class="place-list" id="placeList"></div>
-      </section>
-      <aside class="side">
-        <h3>Pass the good word</h3><p class="side-intro">Everyone has a good tip. Add yours and keep all the little discoveries in one place.</p>
-        <div class="prompt"><p>“A friend told me about this tiny place...”</p><button id="addPromptButton">Add a recommendation <span aria-hidden="true">↗</span></button></div>
-        <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>Places and crew updates sync across devices and are visible to everyone with the trip link.</span></div>
-        <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18m9-9H3"/><circle cx="12" cy="12" r="9"/></svg><span>Anyone can add a place here. Tap the plus, choose a category, and paste a Google Maps link if you have one.</span></div>
-      </aside>
-    </div>
   </main>
   <div class="modal-backdrop" id="modalBackdrop" role="presentation">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -471,7 +421,6 @@
     let sessionPostTokens = loadSessionPostTokens();
     let syncedSessionPostIds = loadSyncedSessionPostIds();
     let commentAdminPassword = '';
-    let destinationAdminPassword = '';
     let editingAdminCommentId = null;
     let sessionPostsSyncing = false;
     let commentsSyncWarningShown = false;
@@ -848,139 +797,9 @@
         showToast(error instanceof Error ? error.message : 'Could not update the shared comment.');
       }
     }
-    function renderSessionPosts() {
-      const container = document.getElementById('sessionPosts');
-      container.replaceChildren();
-      if (!sessionPosts.length) {
-        const empty = document.createElement('p');
-        empty.className = 'session-empty';
-        empty.textContent = 'No tips or comments yet. Start the conversation.';
-        container.append(empty);
-        return;
-      }
-      [...sessionPosts].reverse().forEach(post => {
-        const article = document.createElement('article');
-        article.className = 'session-post';
-        const header = document.createElement('div');
-        header.className = 'session-post-head';
-        const author = document.createElement('span');
-        author.className = 'session-post-author';
-        author.textContent = post.author;
-        const type = document.createElement('span');
-        type.className = 'session-post-type';
-        type.textContent = post.type;
-        const context = document.createElement('span');
-        context.className = 'session-post-context';
-        const hotelLabel = post.hotel === 'general'
-          ? 'General'
-          : destinationState.guides[post.destinationId]?.hotels[Number(post.hotel) - 1]?.name || `Hotel ${post.hotel}`;
-        context.textContent = `${destinationName(post.destinationId)} · ${hotelLabel}`;
-        const time = document.createElement('time');
-        time.className = 'session-post-time';
-        time.dateTime = post.createdAt;
-        const createdAt = new Date(post.createdAt);
-        time.textContent = Number.isNaN(createdAt.getTime()) ? '' : createdAt.toLocaleString();
-        header.append(author, type, context, time);
-        const actions = document.createElement('div');
-        actions.className = 'session-post-actions';
-        if (commentAdminPassword) {
-          const editButton = document.createElement('button');
-          editButton.type = 'button';
-          editButton.className = 'button button-outline session-post-edit';
-          editButton.textContent = 'Edit';
-          editButton.setAttribute('aria-label', `Edit comment by ${post.author}`);
-          editButton.addEventListener('click', () => {
-            editingAdminCommentId = editingAdminCommentId === post.id ? null : post.id;
-            renderSessionPosts();
-          });
-          actions.append(editButton);
-        }
-        const deleteButton = document.createElement('button');
-        deleteButton.type = 'button';
-        deleteButton.className = 'delete-button session-post-delete';
-        deleteButton.textContent = 'Delete';
-        deleteButton.setAttribute('aria-label', `Delete ${post.type} by ${post.author}`);
-        deleteButton.addEventListener('click', () => deleteSharedSessionPost(post));
-        actions.append(deleteButton);
-        header.append(actions);
-        const text = document.createElement('p');
-        text.className = 'session-post-text';
-        text.textContent = post.text;
-        article.append(header, text);
-        if (commentAdminPassword && editingAdminCommentId === post.id) {
-          const form = document.createElement('form');
-          form.className = 'comment-edit-form';
-          const authorField = document.createElement('div');
-          authorField.className = 'field';
-          const authorLabel = document.createElement('label');
-          authorLabel.textContent = 'Name';
-          const authorInput = document.createElement('input');
-          authorInput.name = 'author';
-          authorInput.maxLength = 50;
-          authorInput.required = true;
-          authorInput.value = post.author;
-          authorLabel.append(authorInput);
-          authorField.append(authorLabel);
-          const textField = document.createElement('div');
-          textField.className = 'field';
-          const textLabel = document.createElement('label');
-          textLabel.textContent = 'Comment';
-          const textInput = document.createElement('textarea');
-          textInput.name = 'text';
-          textInput.maxLength = 800;
-          textInput.required = true;
-          textInput.value = post.text;
-          textLabel.append(textInput);
-          textField.append(textLabel);
-          const actions = document.createElement('div');
-          actions.className = 'form-actions';
-          const saveButton = document.createElement('button');
-          saveButton.type = 'submit';
-          saveButton.className = 'button button-green';
-          saveButton.textContent = 'Save comment';
-          const cancelButton = document.createElement('button');
-          cancelButton.type = 'button';
-          cancelButton.className = 'button button-outline';
-          cancelButton.textContent = 'Cancel';
-          cancelButton.addEventListener('click', () => {
-            editingAdminCommentId = null;
-            renderSessionPosts();
-          });
-          actions.append(saveButton, cancelButton);
-          form.append(authorField, textField, actions);
-          form.addEventListener('submit', event => {
-            event.preventDefault();
-            editSharedSessionPost(post, authorInput.value.trim(), textInput.value.trim());
-          });
-          article.append(form);
-        }
-        container.append(article);
-      });
-    }
-    function renderSessionDestinationOptions() {
-      const select = document.getElementById('sessionDestination');
-      const selectedId = destinations.some(destination => destination.id === select.value) ? select.value : activeDestinationId;
-      select.replaceChildren();
-      destinations.forEach(destination => {
-        const option = document.createElement('option');
-        option.value = destination.id;
-        option.textContent = destinationName(destination.id);
-        select.append(option);
-      });
-      select.value = selectedId;
-      renderSessionHotelOptions();
-    }
-    function renderSessionHotelOptions() {
-      const destinationId = document.getElementById('sessionDestination').value;
-      const hotelSelect = document.getElementById('sessionHotel');
-      const selectedHotel = hotelSelect.value || 'general';
-      const hotels = destinationState.guides[destinationId]?.hotels || [];
-      hotelSelect.replaceChildren(new Option('General', 'general'));
-      hotels.forEach((hotel, index) => {
-        hotelSelect.append(new Option(hotel.name || `Hotel ${index + 1}`, String(index + 1)));
-      });
-      hotelSelect.value = [...hotelSelect.options].some(option => option.value === selectedHotel) ? selectedHotel : 'general';
-    }
+    function renderSessionPosts() {}
+    function renderSessionDestinationOptions() {}
+    function renderSessionHotelOptions() {}
     function normalizeWebUrl(value) {
       if (!value) return '';
       try {
@@ -1197,9 +1016,7 @@
         const credit = guide.photoCreditLabel
           ? `<p class="photo-credit">Photo: ${guide.photoCreditUrl ? `<a href="${safeText(guide.photoCreditUrl)}" target="_blank" rel="noopener noreferrer">${safeText(guide.photoCreditLabel)}</a>` : safeText(guide.photoCreditLabel)}</p>`
           : '';
-        const deleteButton = destinationAdminPassword
-          ? `<button class="delete-button destination-delete" type="button" data-destination-delete="${safeText(destination.id)}" aria-label="Remove ${safeText(name)} from the destination menu">Delete destination</button>`
-          : '';
+        const deleteButton = `<button class="delete-button destination-delete" type="button" data-destination-delete="${safeText(destination.id)}" aria-label="Remove ${safeText(name)} from the destination menu">Delete destination</button>`;
         return `<article class="destination-item"><button class="destination-card" type="button" data-destination="${safeText(destination.id)}" aria-pressed="${destination.id === activeDestinationId}" aria-label="Show ${safeText(name)} guide">${photo}<span class="destination-name">${safeText(name)}</span></button>${credit}${deleteButton}</article>`;
       }).join('');
       document.querySelectorAll('.destination-card').forEach(button => button.addEventListener('click', async () => {
@@ -1220,7 +1037,7 @@
     function renderDestinationGuide() {
       const guide = activeGuide();
       document.getElementById('guideTitle').textContent = [activeDestinationName(), activeDestinationCountry()].filter(Boolean).join(', ');
-      // Show recommendation text as written, with each web link turned into a small 🔗 sign.
+      // Show recommendation text as written, with each web link turned into a small map-pin sign.
       const fillItem = (item, text) => {
         const parts = text.split(/(https?:\/\/[^\s]+)/g);
         parts.forEach(part => {
@@ -1236,8 +1053,8 @@
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.className = 'guide-link';
-          link.textContent = '🔗';
-          link.title = 'Open link';
+          link.innerHTML = '<svg viewBox="0 0 24 32" width="14" height="19" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20C24 5.4 18.6 0 12 0z"/><circle cx="12" cy="12" r="4.6" fill="#7B1F18"/></svg>';
+          link.title = 'Open in Google Maps';
           link.setAttribute('aria-label', 'Open link in a new tab');
           item.append(link);
           if (trailing) item.append(document.createTextNode(trailing));
@@ -1382,23 +1199,14 @@
     async function postDestinationAdminAction(payload) {
       const response = await fetch(destinationGuidesApiUrl, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Password': destinationAdminPassword
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(result?.error || `Destination admin request failed (${response.status}).`);
+      if (!response.ok) throw new Error(result?.error || `Destination request failed (${response.status}).`);
       return result;
     }
     function setDestinationAdminUnlocked(unlocked, message) {
-      document.getElementById('destinationAdmin').open = true;
-      document.getElementById('destinationAdminPassword').hidden = unlocked;
-      document.querySelector('label[for="destinationAdminPassword"]').hidden = unlocked;
-      document.getElementById('destinationAdminSubmit').hidden = unlocked;
-      document.getElementById('destinationAdminLock').hidden = !unlocked;
-      document.getElementById('destinationAdminTools').hidden = !unlocked;
       const status = document.getElementById('destinationAdminStatus');
       status.textContent = message;
       status.hidden = !message;
@@ -1418,13 +1226,11 @@
       render();
     }
     async function renameDestination(destinationId, name) {
-      if (!destinationAdminPassword) throw new Error('Unlock destination admin first.');
       const result = await postDestinationAdminAction({ adminAction: 'renameDestination', destinationId, name });
       applyRenamedDestination(result.destination, result.guide);
       setDestinationAdminUnlocked(true, `${result.destination.name} is now the destination menu name.`);
     }
     async function addDestination(name, country) {
-      if (!destinationAdminPassword) throw new Error('Unlock destination admin first.');
       const result = await postDestinationAdminAction({
         adminAction: 'createDestination',
         destination: { name, country }
@@ -1443,10 +1249,6 @@
       setDestinationAdminUnlocked(true, `${result.destination.name} was added. Add hotel names and guide details below.`);
     }
     async function deleteDestination(destinationId) {
-      if (!destinationAdminPassword) {
-        showToast('Unlock destination admin to remove a destination.');
-        return;
-      }
       const destination = destinations.find(item => item.id === destinationId);
       if (!destination) return;
       if (!window.confirm(`Remove "${destinationName(destinationId)}" from the destination menu? Its guide and comments will remain stored.`)) return;
@@ -1496,22 +1298,7 @@
     function safeText(value) {
       return String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     }
-    function render() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const shown = places.filter(place => (activeFilter === 'all' || place.category === activeFilter) && (!query || `${place.name} ${place.area} ${place.note} ${place.by}`.toLowerCase().includes(query)));
-      document.getElementById('placeList').innerHTML = shown.length ? shown.map((place, index) => `
-        <article class="place" style="animation-delay:${Math.min(index * 45, 240)}ms">
-          <div class="place-icon ${place.category}">${categoryIcons[place.category]}</div>
-          <div class="place-info"><div class="place-title-line"><h3 title="${safeText(place.name)}">${safeText(place.name)}</h3><span class="place-tag ${place.category}">${categoryNames[place.category]}</span></div><p class="place-detail">${safeText(place.area || activeDestinationName())}${place.note ? `<span class="dot">·</span>${safeText(place.note)}` : ''}${place.by ? `<span class="dot">·</span>via ${safeText(place.by)}` : ''}</p></div>
-          <div class="place-actions"><a class="icon-button" href="${safeText(mapsUrl(place))}" target="_blank" rel="noopener" title="Open in Google Maps" aria-label="Open ${safeText(place.name)} in Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></a><button class="icon-button edit-place" data-id="${safeText(place.id)}" title="Edit place" aria-label="Edit ${safeText(place.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 5 5 5M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"/></svg></button></div>
-        </article>`).join('') : '<div class="empty">Nothing here yet. Add the first good tip.</div>';
-      document.querySelectorAll('.edit-place').forEach(button => button.addEventListener('click', () => openModal(button.dataset.id)));
-      const count = key => places.filter(place => place.category === key).length;
-      document.getElementById('eatCount').textContent = count('eat');
-      document.getElementById('shopCount').textContent = count('shop');
-      document.getElementById('visitCount').textContent = count('visit');
-      document.getElementById('totalLabel').textContent = `${places.length} ${places.length === 1 ? 'place' : 'places'}`;
-    }
+    function render() {}
     function openModal(id) {
       placesFormDirty = false;
       editingId = id || null;
@@ -1621,31 +1408,6 @@
     document.getElementById('destinationRenameSelect').addEventListener('change', event => {
       document.getElementById('destinationRenameInput').value = destinationName(event.currentTarget.value);
     });
-    document.getElementById('destinationAdminAuthForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const password = form.elements.password.value;
-      try {
-        const response = await fetch(destinationGuidesApiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Password': password },
-          body: JSON.stringify({ adminAction: 'verify' })
-        });
-        const result = await response.json().catch(() => null);
-        if (!response.ok || result?.authorized !== true) {
-          throw new Error(result?.error || `Could not unlock destination admin (${response.status}).`);
-        }
-        destinationAdminPassword = password;
-        form.elements.password.value = '';
-        setDestinationAdminUnlocked(true, 'Admin unlocked in this tab. The destination manager stays open.');
-      } catch (error) {
-        showToast(error instanceof Error ? error.message : 'Could not unlock destination admin.');
-      }
-    });
-    document.getElementById('destinationAdminLock').addEventListener('click', () => {
-      destinationAdminPassword = '';
-      setDestinationAdminUnlocked(false, 'Destination admin is locked.');
-    });
     document.getElementById('destinationRenameForm').addEventListener('submit', async event => {
       event.preventDefault();
       const formData = new FormData(event.currentTarget);
@@ -1754,108 +1516,10 @@
         input.value = '';
       }
     });
-    document.getElementById('commentAdminForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const password = form.elements.password.value;
-      try {
-        const response = await fetch(sessionPostsApiUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Admin-Password': password
-          },
-          body: JSON.stringify({ adminAction: 'verify' })
-        });
-        const result = await response.json().catch(() => null);
-        if (!response.ok || result?.authorized !== true) {
-          throw new Error(result?.error || `Could not unlock admin controls (${response.status}).`);
-        }
-        commentAdminPassword = password;
-        form.elements.password.value = '';
-        form.elements.password.hidden = true;
-        form.querySelector('label[for="commentAdminPassword"]').hidden = true;
-        document.getElementById('commentAdminSubmit').hidden = true;
-        document.getElementById('commentAdminLock').hidden = false;
-        const status = document.getElementById('commentAdminStatus');
-        status.textContent = 'Admin controls unlocked for this browser tab.';
-        status.hidden = false;
-        renderSessionPosts();
-      } catch (error) {
-        showToast(error instanceof Error ? error.message : 'Could not unlock admin controls.');
-      }
-    });
-    document.getElementById('commentAdminLock').addEventListener('click', () => {
-      commentAdminPassword = '';
-      editingAdminCommentId = null;
-      const form = document.getElementById('commentAdminForm');
-      form.elements.password.hidden = false;
-      form.querySelector('label[for="commentAdminPassword"]').hidden = false;
-      document.getElementById('commentAdminSubmit').hidden = false;
-      document.getElementById('commentAdminLock').hidden = true;
-      const status = document.getElementById('commentAdminStatus');
-      status.textContent = 'Admin controls locked.';
-      status.hidden = false;
-      renderSessionPosts();
-    });
-    document.getElementById('sessionForm').addEventListener('submit', async event => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const data = Object.fromEntries(new FormData(form));
-      const author = data.author.trim();
-      const text = data.text.trim();
-      if (!author || !text) { showToast('Add your name and a tip or comment before posting.'); return; }
-      if (!destinations.some(destination => destination.id === data.destination)) {
-        showToast('Choose a valid destination.');
-        return;
-      }
-      if (!['general', '1', '2'].includes(data.hotel)) {
-        showToast('Choose a valid hotel section.');
-        return;
-      }
-      const post = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        author,
-        type: data.type === 'comment' ? 'comment' : 'tip',
-        text,
-        destinationId: data.destination,
-        hotel: data.hotel,
-        createdAt: new Date().toISOString()
-      };
-      const deleteToken = createSessionPostToken(post.id);
-      if (!deleteToken) {
-        showToast('Could not prepare your post for sharing.');
-        return;
-      }
-      try {
-        const response = await fetch(sessionPostsApiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ posts: [{ ...post, deleteToken }] })
-        });
-        if (!response.ok) throw new Error(`Could not post the shared comment (${response.status}).`);
-        sessionPosts = sortSessionPosts([...sessionPosts.filter(item => item.id !== post.id), post]);
-        syncedSessionPostIds.add(post.id);
-        saveSyncedSessionPostIds();
-        saveSessionPosts();
-        form.elements.text.value = '';
-        renderSessionPosts();
-        showToast('Posted and shared with the crew.');
-      } catch {
-        showToast('Your post was not shared. Check your connection and try again.');
-      }
-    });
-    document.getElementById('sessionDestination').addEventListener('change', renderSessionHotelOptions);
     document.getElementById('modalBackdrop').addEventListener('click', event => { if (event.target.id === 'modalBackdrop') closeModal(); });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') { closeModal(); closeCrewModal(); closeShareModal(); }
     });
-    document.getElementById('addPromptButton').addEventListener('click', () => openModal());
-    document.querySelectorAll('.filter').forEach(button => button.addEventListener('click', () => {
-      document.querySelectorAll('.filter').forEach(item => item.classList.remove('active'));
-      button.classList.add('active'); activeFilter = button.dataset.filter; render();
-    }));
-    document.getElementById('searchInput').addEventListener('input', render);
     document.getElementById('shareButton').addEventListener('click', async () => {
       const message = shareText();
       if (window.isSecureContext && typeof navigator.share === 'function') {
