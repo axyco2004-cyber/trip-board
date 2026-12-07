@@ -93,6 +93,7 @@
     .guide-category summary { padding: 13px 15px; cursor: pointer; color: var(--green); font: 600 18px var(--serif); }
     .guide-category ul { margin: 0; padding: 0 18px 15px 37px; color: var(--muted); line-height: 1.7; }
     .guide-category li + li { margin-top: 5px; }
+    .guide-category li a { color: var(--green); text-decoration: underline; word-break: break-word; }
     .guide-empty { color: var(--muted); }
     .guide-link { margin-left: 4px; text-decoration: none; display: inline-block; vertical-align: -3px; line-height: 1; }
     .guide-link:hover, .guide-link:focus-visible { filter: brightness(1.2); outline: none; }
@@ -323,7 +324,7 @@
         <div class="field"><label for="placeName">Place name *</label><input id="placeName" name="name" required maxlength="80" placeholder="e.g. That lovely bakery on the corner"></div>
         <div class="field"><label for="placeCategory">What kind of place?</label><select id="placeCategory" name="category"><option value="eat">Somewhere to eat</option><option value="shop">Shopping or market</option><option value="visit">Worth a visit</option></select></div>
         <div class="field"><label for="placeArea">Area or neighborhood</label><input id="placeArea" name="area" maxlength="60" placeholder="e.g. Alfama"></div>
-        <div class="field"><label for="placeNote">Why should we go?</label><textarea id="placeNote" name="note" maxlength="180" placeholder="What should we order? Best time to go? Any little tip..."></textarea></div>
+        <div class="field"><label for="placeNote">Why should we go?</label><textarea id="placeNote" name="note" maxlength="500" placeholder="What should we order? Best time to go? Any little tip..."></textarea></div>
         <div class="field"><label for="placeMap">Google Maps link <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="placeMap" name="map" type="url" placeholder="Paste a Maps link, or we'll make one"><span class="field-hint">No link? We'll make a Google Maps search for the place.</span></div>
         <div class="field"><label for="placeBy">Your name <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="placeBy" name="by" maxlength="30" placeholder="Who recommended it?"></div>
         <div class="form-actions"><button type="button" class="delete-button" id="deletePlace" hidden>Remove place</button><button type="submit" class="button button-green" id="savePlace">Add to the list</button></div>
@@ -1037,35 +1038,38 @@
     function renderDestinationGuide() {
       const guide = activeGuide();
       document.getElementById('guideTitle').textContent = [activeDestinationName(), activeDestinationCountry()].filter(Boolean).join(', ');
-      // Show recommendation text as written, with each web link turned into a small map-pin sign.
-      const fillItem = (item, text) => {
-        const parts = text.split(/(https?:\/\/[^\s]+)/g);
-        parts.forEach(part => {
-          if (!/^https?:\/\//.test(part)) {
-            if (part) item.append(document.createTextNode(part));
-            return;
-          }
-          const trailing = part.match(/[.,;:!?)\]]+$/)?.[0] || '';
-          const href = normalizeWebUrl(trailing ? part.slice(0, -trailing.length) : part);
-          if (!href) { item.append(document.createTextNode(part)); return; }
-          const link = document.createElement('a');
-          link.href = href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.className = 'guide-link';
-          link.innerHTML = '<svg viewBox="0 0 24 32" width="14" height="19" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20C24 5.4 18.6 0 12 0z"/><circle cx="12" cy="12" r="4.6" fill="#7B1F18"/></svg>';
-          link.title = 'Open in Google Maps';
-          link.setAttribute('aria-label', 'Open link in a new tab');
-          item.append(link);
-          if (trailing) item.append(document.createTextNode(trailing));
-        });
+      const appendLink = (parent, label, href) => {
+        const link = document.createElement('a');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = label;
+        parent.append(link);
       };
-      const renderList = (elementId, items, placeholder) => {
+      // [text](url) and bare http(s) links become anchors (bare links show as a 📍 pin); items without a link get a Google Maps search pin, except Tips.
+      const appendRichItem = (item, text, autoPin) => {
+        const pattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"]+)/g;
+        let last = 0, hasLink = false, match;
+        while ((match = pattern.exec(text))) {
+          const href = normalizeWebUrl(match[2] || match[3]);
+          if (!href) continue;
+          item.append(text.slice(last, match.index));
+          appendLink(item, match[1] ? `📍 ${match[1]}` : '📍', href);
+          last = match.index + match[0].length;
+          hasLink = true;
+        }
+        item.append(text.slice(last));
+        if (!hasLink && autoPin) {
+          item.append(' ');
+          appendLink(item, '📍', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([text, activeDestinationName(), activeDestinationCountry()].filter(Boolean).join(', ')));
+        }
+      };
+      const renderList = (elementId, items, placeholder, autoPin) => {
         const list = document.getElementById(elementId);
         list.replaceChildren();
         (items.length ? items : [placeholder]).forEach(text => {
           const item = document.createElement('li');
-          if (items.length) fillItem(item, text);
+          if (items.length) appendRichItem(item, text, autoPin);
           else item.textContent = text;
           if (!items.length) item.className = 'guide-empty';
           list.append(item);
@@ -1089,7 +1093,7 @@
             <ul id="hotel${hotelNumber}-${category.id}"></ul>
           </details>`).join('');
         const fieldsHtml = categories.map(category => `
-          <div class="field"><label for="hotel${hotelNumber}-${category.id}-input">${category.label}</label><textarea id="hotel${hotelNumber}-${category.id}-input" name="${category.id}" maxlength="2000" placeholder="Add one recommendation per line"></textarea></div>`).join('');
+          <div class="field"><label for="hotel${hotelNumber}-${category.id}-input">${category.label}</label><textarea id="hotel${hotelNumber}-${category.id}-input" name="${category.id}" maxlength="40000" placeholder="Add one recommendation per line"></textarea></div>`).join('');
         return `
           <details class="hotel-part" ${index === 0 ? 'open' : ''}>
             <summary>${safeText(hotelName)}</summary>
@@ -1110,7 +1114,7 @@
       guide.hotels.forEach((hotel, index) => {
         const hotelNumber = index + 1;
         for (const category of categories) {
-          renderList(`hotel${hotelNumber}-${category.id}`, hotel.lists[category.id], category.placeholder);
+          renderList(`hotel${hotelNumber}-${category.id}`, hotel.lists[category.id], category.placeholder, category.id !== 'tips');
           const input = document.querySelector(`.hotel-guide-form[data-hotel-index="${index}"] [name="${category.id}"]`);
           input.value = hotel.lists[category.id].join('\n');
         }
@@ -1144,8 +1148,8 @@
           category,
           data[category].split(/\r?\n/).map(item => item.trim()).filter(Boolean).slice(0, 20)
         ]));
-        if (Object.values(lists).some(items => items.some(item => item.length > 2000))) {
-          showToast('Each hotel recommendation must be 2,000 characters or fewer.');
+        if (Object.values(lists).some(items => items.some(item =>         item.length > 2000))) {
+                  showToast('Each recommendation must be 2000 characters or fewer.');
           return null;
         }
         return {
