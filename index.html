@@ -100,7 +100,12 @@
     .hotel-parts { display: grid; gap: 14px; }
     .hotel-part { padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,254,250,.55); }
     .hotel-part > summary { cursor: pointer; color: var(--green); font: 600 20px var(--serif); }
-    .hotel-part-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .8fr); gap: 18px; margin-top: 14px; align-items: start; }
+    .hotel-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-top: 14px; }
+    .guide-category-edit { padding: 0 15px 15px; }
+    .guide-category-edit textarea { width: 100%; min-height: 82px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--ink); resize: vertical; outline: 0; }
+    .guide-category-edit textarea:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47,107,85,.12); }
+    .hotel-guide-form .guide-categories { margin-top: 4px; }
+    .hotel-guide-form .guide-save-row { margin-top: 16px; }
     .hotel-map-link { display: inline-flex; margin: 0 0 12px; color: var(--green); font-size: 11px; font-weight: 700; cursor: pointer; }
     .guide-editor { padding: 15px; border-radius: 5px; background: #f6f3eb; }
     .guide-editor summary { cursor: pointer; color: var(--green); font-weight: 700; }
@@ -202,7 +207,7 @@
       .content { grid-template-columns: minmax(0,1fr) 225px; gap: 24px; }
       .side { padding-left: 18px; }
       .destination-grid { gap: 12px; }
-      .hotel-part-content { grid-template-columns: 1fr; gap: 14px; }
+      .hotel-fields { grid-template-columns: 1fr; }
     }
     @media (max-width: 620px) {
       .topbar { height: 60px; padding: 0 16px; }
@@ -267,18 +272,11 @@
   <main class="shell">
     <section class="trip-head">
       <div><div class="eyebrow">The group trip board</div><h1 id="tripTitle">Crew layover</h1><p class="trip-sub" id="tripSubtitle">A few good ideas from everyone. More welcome.</p></div>
-      <div class="trip-meta">
-        <div class="crew-summary">
-          <div class="avatars" id="crewAvatars" aria-label="Travel crew"></div>
-          <span class="contributor-label" id="contributorLabel">3 crew members</span>
-        </div>
-        <button class="crew-edit-button" id="editCrewButton" type="button">Edit crew</button>
-      </div>
       <p class="plane-credit"><a href="https://commons.wikimedia.org/wiki/File:OY-KAL_Airbus_A320-232_A320_c_n_2883_-_SAS_(46569721044).jpg" target="_blank" rel="noopener noreferrer">SAS Airbus A320 by Markus Eigenheer</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p>
     </section>
     <section class="destination-picker" aria-labelledby="destinationHeading">
       <h2 id="destinationHeading">Layover destinations</h2>
-      <p class="destination-intro">Destination menu names and additions are managed by an admin. Hotel guides, places and crew are shared and editable by anyone with this link.</p>
+      <p class="destination-intro">Destination menu, hotel guides and places are shared and editable by anyone with this link.</p>
       <div class="destination-grid" id="destinationGrid" role="group" aria-label="Choose a destination"></div>
       <details class="guide-editor destination-admin" id="destinationAdmin" open>
         <summary>Manage destination menu</summary>
@@ -554,28 +552,7 @@
       sharedListsSyncWarningShown = false;
       return true;
     }
-    function renderCrew() {
-      const avatarList = document.getElementById('crewAvatars');
-      avatarList.replaceChildren();
-      crew.slice(0, 5).forEach(name => {
-        const avatar = document.createElement('span');
-        avatar.className = 'avatar';
-        avatar.textContent = Array.from(name.trim())[0]?.toLocaleUpperCase() || '?';
-        avatar.setAttribute('aria-hidden', 'true');
-        avatarList.append(avatar);
-      });
-      if (crew.length > 5) {
-        const more = document.createElement('span');
-        more.className = 'avatar avatar-more';
-        more.textContent = `+${crew.length - 5}`;
-        more.setAttribute('aria-hidden', 'true');
-        avatarList.append(more);
-      }
-      const label = document.getElementById('contributorLabel');
-      label.textContent = `${crew.length} ${crew.length === 1 ? 'crew member' : 'crew members'}`;
-      label.title = crew.join(', ') || 'No crew members added';
-      avatarList.setAttribute('aria-label', crew.length ? `Travel crew: ${crew.join(', ')}` : 'No travel crew members');
-    }
+    function renderCrew() {}
     function openCrewModal() {
       crewFormDirty = false;
       document.getElementById('crewNamesInput').value = crew.join('\n');
@@ -1081,34 +1058,33 @@
         { id: 'shopping', label: 'Shopping', placeholder: 'Add a shopping recommendation.' },
         { id: 'tips', label: 'Tips', placeholder: 'Add a tip for this destination.' }
       ];
-      document.getElementById('destinationHotels').innerHTML = guide.hotels.map((hotel, index) => {
+      const hotelsContainer = document.getElementById('destinationHotels');
+      const firstRender = !hotelsContainer.children.length;
+      const openIds = new Set([...hotelsContainer.querySelectorAll('details[open]')].map(details => details.id));
+      hotelsContainer.innerHTML = guide.hotels.map((hotel, index) => {
         const hotelNumber = index + 1;
         const hotelName = hotel.name || `Hotel ${hotelNumber}`;
         const hotelMapLink = hotel.location
           ? `<a class="button button-outline hotel-map-link" href="${safeText(hotelLocationMapUrl(hotel.location))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${safeText(hotelName)} location in Google Maps">Open ${safeText(hotelName)} location in Google Maps</a>`
           : '';
         const categoriesHtml = categories.map(category => `
-          <details class="guide-category">
+          <details class="guide-category" id="hotel${hotelNumber}-${category.id}-details" ${openIds.has(`hotel${hotelNumber}-${category.id}-details`) ? 'open' : ''}>
             <summary>${category.label}</summary>
             <ul id="hotel${hotelNumber}-${category.id}"></ul>
+            <div class="guide-category-edit"><textarea id="hotel${hotelNumber}-${category.id}-input" name="${category.id}" maxlength="40000" aria-label="${safeText(hotelName)} ${category.label}" placeholder="Add one recommendation per line"></textarea></div>
           </details>`).join('');
-        const fieldsHtml = categories.map(category => `
-          <div class="field"><label for="hotel${hotelNumber}-${category.id}-input">${category.label}</label><textarea id="hotel${hotelNumber}-${category.id}-input" name="${category.id}" maxlength="40000" placeholder="Add one recommendation per line"></textarea></div>`).join('');
         return `
-          <details class="hotel-part" ${index === 0 ? 'open' : ''}>
+          <details class="hotel-part" id="hotel${hotelNumber}-part" ${(firstRender ? index === 0 : openIds.has(`hotel${hotelNumber}-part`)) ? 'open' : ''}>
             <summary>${safeText(hotelName)}</summary>
-            <div class="hotel-part-content">
-              <div><div class="guide-categories" aria-label="${safeText(hotelName)} recommendations">${categoriesHtml}</div>${hotelMapLink}</div>
-              <details class="guide-editor">
-                <summary>Edit ${safeText(hotelName)} lists</summary>
-                <form class="hotel-guide-form" data-hotel-index="${index}">
-                  <div class="field"><label for="hotel${hotelNumber}-name-input">Hotel name</label><input id="hotel${hotelNumber}-name-input" name="name" maxlength="80" value="${safeText(hotelName)}" placeholder="Hotel ${hotelNumber}"></div>
-                  <div class="field"><label for="hotel${hotelNumber}-location-input">Hotel address link (Google Maps)</label><input id="hotel${hotelNumber}-location-input" name="location" type="url" maxlength="500" value="${safeText(hotel.location || '')}" placeholder="Paste a Google Maps address link"><span class="field-hint">Paste the hotel's Google Maps address link to show a map button.</span></div>
-                  ${fieldsHtml}
-                  <div class="guide-save-row"><button type="submit" class="button button-green">Save hotel</button></div>
-                </form>
-              </details>
-            </div>
+            <form class="hotel-guide-form" data-hotel-index="${index}">
+              <div class="hotel-fields">
+                <div class="field"><label for="hotel${hotelNumber}-name-input">Hotel name</label><input id="hotel${hotelNumber}-name-input" name="name" maxlength="80" value="${safeText(hotelName)}" placeholder="Hotel ${hotelNumber}"></div>
+                <div class="field"><label for="hotel${hotelNumber}-location-input">Hotel address link (Google Maps)</label><input id="hotel${hotelNumber}-location-input" name="location" type="url" maxlength="500" value="${safeText(hotel.location || '')}" placeholder="Paste a Google Maps address link"></div>
+              </div>
+              ${hotelMapLink}
+              <div class="guide-categories" aria-label="${safeText(hotelName)} recommendations">${categoriesHtml}</div>
+              <div class="guide-save-row"><button type="submit" class="button button-green">Save hotel</button><p class="guide-save-note">Edit any list above, one recommendation per line. Changes are shared with everyone.</p></div>
+            </form>
           </details>`;
       }).join('');
       guide.hotels.forEach((hotel, index) => {
@@ -1466,7 +1442,6 @@
       showToast('Place removed for everyone.');
     });
     document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('editCrewButton').addEventListener('click', openCrewModal);
     document.getElementById('closeCrewModal').addEventListener('click', closeCrewModal);
     document.getElementById('crewModalBackdrop').addEventListener('click', event => {
       if (event.target.id === 'crewModalBackdrop') closeCrewModal();
