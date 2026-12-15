@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CA2026 Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --paper: #f6f3eb; --ink: #202a27; --muted: #78817b; --line: #dfded4; --white: #fffefa; --green: #2f506b; --green-dark: #214f40; --red: #a44c3d; --serif: "Playfair Display", Georgia, serif; --sans: "DM Sans", sans-serif; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 14px var(--sans); }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--green); }
+    h1, h2, h3 { font-family: var(--serif); margin: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 5%; border-bottom: 1px solid var(--line); background: rgba(246,243,235,.96); position: sticky; top: 0; z-index: 5; }
+    .topbar h1 { font-size: 20px; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .shell { max-width: 980px; margin: auto; padding: 24px 20px 80px; }
+    .login { max-width: 380px; margin: 12vh auto 0; padding: 26px; background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+    .login h2 { font-size: 24px; margin-bottom: 6px; }
+    .button { border: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 15px; border-radius: 5px; font-weight: 700; background: var(--green); color: white; text-decoration: none; }
+    .button:hover { background: var(--green-dark); }
+    .button.outline { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
+    .button.outline:hover { background: #eae8df; }
+    .button.danger { background: transparent; color: var(--red); }
+    .button.danger:hover { background: #f3e1dc; }
+    .button.small { min-height: 30px; padding: 0 10px; font-size: 12px; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+    .tab { border: 0; background: none; padding: 10px 14px 12px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 700; }
+    .tab[aria-selected="true"] { color: var(--green); border-color: var(--green); }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-bottom: 16px; }
+    .panel h2 { font-size: 22px; margin-bottom: 4px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field textarea, .field select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--ink); outline: 0; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47,80,107,.14); }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row.end { justify-content: flex-end; }
+    .preview { display: block; max-width: 100%; max-height: 180px; margin: 4px 0 12px; border-radius: 5px; border: 1px solid var(--line); object-fit: cover; }
+    .card { border: 1px solid var(--line); border-radius: 6px; background: var(--white); margin-bottom: 12px; }
+    .card > summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; font: 600 18px var(--serif); }
+    .card > summary small { font: 400 12px var(--sans); color: var(--muted); }
+    .thumb { width: 54px; height: 40px; border-radius: 4px; background: #d8dccf center / cover no-repeat; flex: none; }
+    .card-body { padding: 4px 16px 16px; border-top: 1px solid var(--line); }
+    .card-body h3 { font-size: 16px; margin: 18px 0 10px; color: var(--green); }
+    .hotel { padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 5px; background: #faf8f1; }
+    .hotel h4 { margin: 0 0 10px; font: 600 16px var(--serif); }
+    .post { padding: 12px 14px; margin-bottom: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+    .post-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+    .post-head strong { font-size: 14px; }
+    .pill { padding: 2px 6px; border-radius: 3px; background: #e7eee6; color: var(--green); font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .meta { color: var(--muted); font-size: 11px; }
+    .post p { margin: 0 0 8px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .toolbar { display: flex; gap: 10px; align-items: end; margin-bottom: 14px; flex-wrap: wrap; }
+    .toolbar .field { margin: 0; min-width: 200px; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 20px); z-index: 20; max-width: 90vw; padding: 11px 15px; border-radius: 5px; background: var(--ink); color: white; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .empty { color: var(--muted); text-align: center; padding: 28px 10px; }
+    @media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .shell { padding: 18px 14px 70px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>CA2026 Admin</h1>
+    <div class="topbar-actions" id="topActions" hidden>
+      <a class="button outline small" href="/" id="viewSiteLink">View site</a>
+      <button class="button outline small" id="logoutButton" type="button">Lock</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="login" id="loginView">
+      <h2>Admin sign in</h2>
+      <p class="hint">Enter the admin password (the <code>CA2026_ADMIN_PASSWORD</code> value set in Vercel).</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginPassword">Admin password</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+        <button class="button" type="submit">Unlock</button>
+      </form>
+    </section>
+
+    <div id="appView" hidden>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="site" aria-selected="true">Site</button>
+        <button class="tab" role="tab" data-tab="destinations" aria-selected="false">Destinations</button>
+        <button class="tab" role="tab" data-tab="comments" aria-selected="false">Comments</button>
+      </div>
+
+      <section id="tab-site">
+        <form class="panel" id="siteForm">
+          <h2>Page header</h2>
+          <p class="hint">The title, subtitle and picture at the top of the public page. Leave a field empty to use the built-in default.</p>
+          <div class="field"><label for="siteTitle">Title</label><input id="siteTitle" name="title" maxlength="80" placeholder="Crew layover"></div>
+          <div class="field"><label for="siteSubtitle">Subtitle</label><input id="siteSubtitle" name="subtitle" maxlength="200" placeholder="A few good ideas from everyone. More welcome."></div>
+          <div class="field"><label for="siteHeroImage">Header picture URL</label><input id="siteHeroImage" name="heroImageUrl" type="url" maxlength="1000" placeholder="https://... (empty = default airplane photo)"></div>
+          <img class="preview" id="siteHeroPreview" alt="Header picture preview" hidden>
+          <div class="grid2">
+            <div class="field"><label for="siteHeroCreditLabel">Picture credit text</label><input id="siteHeroCreditLabel" name="heroCreditLabel" maxlength="120" placeholder="Photographer and license"></div>
+            <div class="field"><label for="siteHeroCreditUrl">Picture credit link</label><input id="siteHeroCreditUrl" name="heroCreditUrl" type="url" maxlength="1000" placeholder="https://..."></div>
+          </div>
+          <div class="row"><button class="button" type="submit">Save header</button><button class="button outline" type="button" id="siteReset">Reset to defaults</button></div>
+        </form>
+      </section>
+
+      <section id="tab-destinations" hidden>
+        <form class="panel" id="newDestinationForm">
+          <h2>Add a destination</h2>
+          <p class="hint">Creates a new menu card with an empty guide (two hotel sections).</p>
+          <div class="grid2">
+            <div class="field"><label for="newName">Name *</label><input id="newName" name="name" required maxlength="60" placeholder="Copenhagen"></div>
+            <div class="field"><label for="newCountry">Country or area</label><input id="newCountry" name="country" maxlength="60" placeholder="Denmark"></div>
+            <div class="field"><label for="newPhoto">Photo URL</label><input id="newPhoto" name="photoUrl" type="url" placeholder="https://..."></div>
+            <div class="field"><label for="newCredit">Photo credit</label><input id="newCredit" name="photoCreditLabel" maxlength="120" placeholder="Photographer and license"></div>
+            <div class="field"><label for="newCreditUrl">Photo credit link</label><input id="newCreditUrl" name="photoCreditUrl" type="url" placeholder="https://..."></div>
+          </div>
+          <button class="button" type="submit">Add destination</button>
+        </form>
+        <div id="destinationList"></div>
+      </section>
+
+      <section id="tab-comments" hidden>
+        <div class="toolbar">
+          <div class="field"><label for="commentFilter">Destination</label><select id="commentFilter"></select></div>
+          <button class="button outline" type="button" id="commentsRefresh">Refresh</button>
+          <span class="meta" id="commentCount"></span>
+        </div>
+        <div id="commentList"></div>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const API = location.protocol === 'file:' ? 'https://trip-board-eta.vercel.app' : '';
+    const URLS = { guides: `${API}/api/destination-guides`, comments: `${API}/api/comments`, site: `${API}/api/site-settings` };
+    const CATEGORIES = [['eat', 'Eat'], ['visit', 'Visit'], ['shopping', 'Shopping'], ['tips', 'Tips']];
+    const PASSWORD_KEY = 'ca2026-admin-password';
+    let password = sessionStorage.getItem(PASSWORD_KEY) || '';
+    let destinations = [];
+    let guides = {};
+    let posts = [];
+    let editingPostId = null;
+
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const safeUrl = value => { try { const url = new URL(value); return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : ''; } catch { return ''; } };
+    let toastTimer;
+    function toast(message) {
+      const element = $('toast');
+      element.textContent = message;
+      element.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => element.classList.remove('show'), 3500);
+    }
+
+    async function api(url, { method = 'GET', body, admin = false } = {}) {
+      const headers = {};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (admin) headers['X-Admin-Password'] = password;
+      const response = await fetch(url, { method, headers, cache: 'no-store', body: body === undefined ? undefined : JSON.stringify(body) });
+      if (response.status === 204) return null;
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        if (response.status === 401 && admin) lock('The admin password was rejected. Sign in again.');
+        throw new Error(data?.error || `Request failed (${response.status}).`);
+      }
+      return data;
+    }
+    const run = async action => { try { await action(); } catch (error) { toast(error instanceof Error ? error.message : 'Something went wrong.'); } };
+
+    function lock(message) {
+      password = '';
+      sessionStorage.removeItem(PASSWORD_KEY);
+      $('appView').hidden = true;
+      $('topActions').hidden = true;
+      $('loginView').hidden = false;
+      if (message) toast(message);
+    }
+    async function unlock(candidate) {
+      password = candidate;
+      await api(URLS.comments, { method: 'POST', body: { adminAction: 'verify' }, admin: true });
+      sessionStorage.setItem(PASSWORD_KEY, candidate);
+      $('loginView').hidden = true;
+      $('appView').hidden = false;
+      $('topActions').hidden = false;
+      await Promise.all([loadSite(), loadDestinations(), loadComments()]);
+    }
+    $('loginForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const value = $('loginPassword').value;
+      run(async () => { try { await unlock(value); $('loginPassword').value = ''; } catch (error) { password = ''; throw error; } });
+    });
+    $('logoutButton').addEventListener('click', () => lock('Locked.'));
+    $('viewSiteLink').href = API ? API + '/' : '/';
+
+    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(item => item.setAttribute('aria-selected', String(item === tab)));
+      ['site', 'destinations', 'comments'].forEach(name => { $(`tab-${name}`).hidden = name !== tab.dataset.tab; });
+    }));
+    document.addEventListener('error', event => {
+      if (event.target.matches?.('img.preview')) event.target.hidden = true;
+    }, true);
+
+    /* ---------- Site header ---------- */
+    function showHeroPreview() {
+      const url = safeUrl($('siteHeroImage').value.trim());
+      const image = $('siteHeroPreview');
+      image.hidden = !url;
+      if (url) image.src = url;
+    }
+    async function loadSite() {
+      const { settings } = await api(URLS.site);
+      const form = $('siteForm').elements;
+      form.title.value = settings?.title || '';
+      form.subtitle.value = settings?.subtitle || '';
+      form.heroImageUrl.value = settings?.heroImageUrl || '';
+      form.heroCreditLabel.value = settings?.heroCreditLabel || '';
+      form.heroCreditUrl.value = settings?.heroCreditUrl || '';
+      showHeroPreview();
+    }
+    function readSiteForm() {
+      const form = $('siteForm').elements;
+      return Object.fromEntries(['title', 'subtitle', 'heroImageUrl', 'heroCreditLabel', 'heroCreditUrl'].map(key => [key, form[key].value.trim()]));
+    }
+    $('siteHeroImage').addEventListener('input', showHeroPreview);
+    $('siteForm').addEventListener('submit', event => {
+      event.preventDefault();
+      run(async () => { await api(URLS.site, { method: 'PUT', body: { settings: readSiteForm() }, admin: true }); toast('Header saved. Refresh the public page to see it.'); });
+    });
+    $('siteReset').addEventListener('click', () => run(async () => {
+      if (!confirm('Reset the page title, subtitle and header picture to the built-in defaults?')) return;
+      const empty = { title: '', subtitle: '', heroImageUrl: '', heroCreditLabel: '', heroCreditUrl: '' };
+      await api(URLS.site, { method: 'PUT', body: { settings: empty }, admin: true });
+      await loadSite();
+      toast('Header reset to defaults.');
+    }));
+
+    /* ---------- Destinations ---------- */
+    function normalizeGuide(destination, saved) {
+      const base = saved && typeof saved === 'object' ? saved : {};
+      const hotels = [0, 1].map(index => {
+        const hotel = base.hotels?.[index] || {};
+        return {
+          name: hotel.name || '',
+          location: hotel.location || '',
+          lists: Object.fromEntries(CATEGORIES.map(([key]) => [key, Array.isArray(hotel.lists?.[key]) ? hotel.lists[key] : []]))
+        };
+      });
+      return {
+        name: destination.name,
+        country: base.country ?? destination.country ?? '',
+        hotels,
+        photoUrl: base.photoUrl ?? destination.photoUrl ?? '',
+        photoCreditLabel: base.photoCreditLabel ?? destination.photoCreditLabel ?? '',
+        photoCreditUrl: base.photoCreditUrl ?? destination.photoCreditUrl ?? '',
+        mapsUrl: base.mapsUrl || ''
+      };
+    }
+    async function loadDestinations() {
+      const data = await api(URLS.guides);
+      destinations = data.destinations;
+      guides = {};
+      destinations.forEach(destination => { guides[destination.id] = normalizeGuide(destination, data.guides?.[destination.id]); });
+      renderDestinations();
+      renderCommentFilter();
+    }
+    function destinationCard(destination) {
+      const guide = guides[destination.id];
+      const photo = safeUrl(guide.photoUrl);
+      const hotelsHtml = guide.hotels.map((hotel, index) => `
+        <div class="hotel">
+          <h4>Hotel ${index + 1}</h4>
+          <div class="grid2">
+            <div class="field"><label>Hotel name</label><input name="h${index}name" maxlength="80" value="${esc(hotel.name)}" placeholder="Hotel ${index + 1}"></div>
+            <div class="field"><label>Google Maps address link</label><input name="h${index}location" type="url" maxlength="500" value="${esc(hotel.location)}" placeholder="https://www.google.com/maps/..."></div>
+          </div>
+          <div class="grid2">${CATEGORIES.map(([key, label]) => `
+            <div class="field"><label>${label} (one per line)</label><textarea name="h${index}${key}" maxlength="40000">${esc(hotel.lists[key].join('\n'))}</textarea></div>`).join('')}
+          </div>
+        </div>`).join('');
+      return `
+        <details class="card" data-id="${esc(destination.id)}">
+          <summary><span class="thumb" ${photo ? `style="background-image:url('${esc(photo)}')"` : ''}></span><span data-role="title">${esc(destination.name)}</span><small>${esc(guide.country)}</small></summary>
+          <div class="card-body">
+            <h3>Menu name</h3>
+            <div class="row"><div class="field" style="flex:1;min-width:200px;margin:0"><input data-role="renameInput" maxlength="60" value="${esc(destination.name)}" aria-label="Menu name"></div><button class="button outline" type="button" data-action="rename">Rename</button></div>
+            <form class="guide-form">
+              <h3>Picture and map</h3>
+              <div class="grid2">
+                <div class="field"><label>Country or area</label><input name="country" maxlength="60" value="${esc(guide.country)}"></div>
+                <div class="field"><label>Destination Google Maps link</label><input name="mapsUrl" type="url" value="${esc(guide.mapsUrl)}" placeholder="Empty = Google Maps search"></div>
+                <div class="field"><label>Photo URL</label><input name="photoUrl" type="url" value="${esc(guide.photoUrl)}" placeholder="https://..."></div>
+                <div class="field"><label>Photo credit</label><input name="photoCreditLabel" maxlength="120" value="${esc(guide.photoCreditLabel)}"></div>
+                <div class="field"><label>Photo credit link</label><input name="photoCreditUrl" type="url" value="${esc(guide.photoCreditUrl)}"></div>
+              </div>
+              <img class="preview" data-role="photoPreview" alt="Photo preview" ${photo ? `src="${esc(photo)}"` : 'hidden'}>
+              <h3>Hotels and recommendations</h3>
+              ${hotelsHtml}
+              <div class="row"><button class="button" type="submit">Save ${esc(destination.name)}</button><span class="meta">Shared with everyone as soon as you save.</span></div>
+            </form>
+            <h3>Remove</h3>
+            <p class="hint">Removes the card from the public menu. Its guide stays in storage.</p>
+            <button class="button danger" type="button" data-action="delete">Delete destination</button>
+          </div>
+        </details>`;
+    }
+    function renderDestinations() {
+      $('destinationList').innerHTML = destinations.length ? destinations.map(destinationCard).join('') : '<p class="empty">No destinations yet.</p>';
+    }
+    function collectGuide(card) {
+      const id = card.dataset.id;
+      const destination = destinations.find(item => item.id === id);
+      const form = card.querySelector('.guide-form').elements;
+      const hotels = [0, 1].map(index => {
+        const lists = {};
+        for (const [key, label] of CATEGORIES) {
+          const items = form[`h${index}${key}`].value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+          if (items.length > 20) throw new Error(`Hotel ${index + 1} ${label}: at most 20 lines are allowed.`);
+          if (items.some(item => item.length > 2000)) throw new Error(`Hotel ${index + 1} ${label}: each line must be 2000 characters or fewer.`);
+          lists[key] = items;
+        }
+        return { name: form[`h${index}name`].value.trim(), location: form[`h${index}location`].value.trim(), lists };
+      });
+      const guide = {
+        name: destination.name,
+        country: form.country.value.trim(),
+        hotels,
+        photoUrl: form.photoUrl.value.trim(),
+        photoCreditLabel: form.photoCreditLabel.value.trim(),
+        photoCreditUrl: form.photoCreditUrl.value.trim(),
+        mapsUrl: form.mapsUrl.value.trim()
+      };
+      for (const [field, label] of [['photoUrl', 'Photo URL'], ['photoCreditUrl', 'Photo credit link'], ['mapsUrl', 'Destination Google Maps link']]) {
+        if (guide[field] && !safeUrl(guide[field])) throw new Error(`${label} must start with http:// or https://.`);
+      }
+      return guide;
+    }
+    function refreshCardSummary(card) {
+      const id = card.dataset.id;
+      const destination = destinations.find(item => item.id === id);
+      const guide = guides[id];
+      card.querySelector('[data-role="title"]').textContent = destination.name;
+      card.querySelector('summary small').textContent = guide.country;
+      const photo = safeUrl(guide.photoUrl);
+      card.querySelector('.thumb').style.backgroundImage = photo ? `url("${photo}")` : '';
+    }
+    $('destinationList').addEventListener('submit', event => {
+      const form = event.target.closest('.guide-form');
+      if (!form) return;
+      event.preventDefault();
+      const card = form.closest('.card');
+      run(async () => {
+        const guide = collectGuide(card);
+        const result = await api(URLS.guides, { method: 'PUT', body: { destinationId: card.dataset.id, guide } });
+        guides[card.dataset.id] = normalizeGuide(destinations.find(item => item.id === card.dataset.id), result.guide);
+        refreshCardSummary(card);
+        toast(`${guide.name} saved and shared.`);
+      });
+    });
+    $('destinationList').addEventListener('input', event => {
+      if (event.target.name !== 'photoUrl') return;
+      const preview = event.target.closest('.card').querySelector('[data-role="photoPreview"]');
+      const url = safeUrl(event.target.value.trim());
+      preview.hidden = !url;
+      if (url) preview.src = url;
+    });
+    $('destinationList').addEventListener('click', event => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const card = button.closest('.card');
+      const id = card.dataset.id;
+      const destination = destinations.find(item => item.id === id);
+      if (button.dataset.action === 'rename') {
+        run(async () => {
+          const name = card.querySelector('[data-role="renameInput"]').value.trim();
+          if (!name) throw new Error('Enter a menu name.');
+          const result = await api(URLS.guides, { method: 'POST', body: { adminAction: 'renameDestination', destinationId: id, name } });
+          destination.name = result.destination.name;
+          guides[id].name = result.destination.name;
+          refreshCardSummary(card);
+          toast(`Renamed to ${name}.`);
+        });
+      } else if (button.dataset.action === 'delete') {
+        run(async () => {
+          if (destinations.length <= 1) throw new Error('At least one destination must remain.');
+          if (!confirm(`Remove "${destination.name}" from the menu? Its guide stays in storage.`)) return;
+          const result = await api(URLS.guides, { method: 'POST', body: { adminAction: 'deleteDestination', destinationId: id } });
+          destinations = result.destinations;
+          delete guides[id];
+          renderDestinations();
+          renderCommentFilter();
+          toast(`${destination.name} removed.`);
+        });
+      }
+    });
+    $('newDestinationForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      run(async () => {
+        const values = Object.fromEntries(['name', 'country', 'photoUrl', 'photoCreditLabel', 'photoCreditUrl'].map(key => [key, form.elements[key].value.trim()]));
+        for (const key of ['photoUrl', 'photoCreditUrl']) if (values[key] && !safeUrl(values[key])) throw new Error('Links must start with http:// or https://.');
+        const result = await api(URLS.guides, { method: 'POST', body: { adminAction: 'createDestination', destination: values } });
+        destinations.push(result.destination);
+        guides[result.destination.id] = normalizeGuide(result.destination, result.guide);
+        renderDestinations();
+        renderCommentFilter();
+        form.reset();
+        $('destinationList').querySelector(`[data-id="${CSS.escape(result.destination.id)}"]`)?.setAttribute('open', '');
+        toast(`${result.destination.name} added.`);
+      });
+    });
+
+    /* ---------- Comments ---------- */
+    function renderCommentFilter() {
+      const select = $('commentFilter');
+      const current = select.value || 'all';
+      select.innerHTML = '<option value="all">All destinations</option>' + destinations.map(destination => `<option value="${esc(destination.id)}">${esc(destination.name)}</option>`).join('');
+      select.value = [...select.options].some(option => option.value === current) ? current : 'all';
+      renderComments();
+    }
+    async function loadComments() {
+      const data = await api(URLS.comments);
+      posts = data.posts || [];
+      renderComments();
+    }
+    function postContext(post) {
+      const destination = destinations.find(item => item.id === post.destinationId);
+      const hotel = post.hotel === 'general' ? 'General' : guides[post.destinationId]?.hotels[Number(post.hotel) - 1]?.name || `Hotel ${post.hotel}`;
+      return `${destination?.name || post.destinationId} · ${hotel}`;
+    }
+    function renderComments() {
+      const filter = $('commentFilter').value || 'all';
+      const shown = posts.filter(post => filter === 'all' || post.destinationId === filter);
+      $('commentCount').textContent = `${shown.length} ${shown.length === 1 ? 'comment' : 'comments'}`;
+      $('commentList').innerHTML = shown.length ? shown.map(post => {
+        const date = new Date(post.createdAt);
+        const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+        const editing = editingPostId === post.id;
+        return `
+          <article class="post" data-id="${esc(post.id)}">
+            <div class="post-head"><strong>${esc(post.author)}</strong><span class="pill">${esc(post.type)}</span><span class="meta">${esc(postContext(post))}</span><span class="meta">${esc(when)}</span></div>
+            ${editing ? `
+              <form class="post-edit">
+                <div class="field"><label>Name</label><input name="author" required maxlength="50" value="${esc(post.author)}"></div>
+                <div class="field"><label>Text</label><textarea name="text" required maxlength="800">${esc(post.text)}</textarea></div>
+                <div class="row"><button class="button small" type="submit">Save</button><button class="button outline small" type="button" data-action="cancel">Cancel</button></div>
+              </form>` : `
+              <p>${esc(post.text)}</p>
+              <div class="row"><button class="button outline small" type="button" data-action="edit">Edit</button><button class="button danger small" type="button" data-action="delete">Delete</button></div>`}
+          </article>`;
+      }).join('') : '<p class="empty">No comments here.</p>';
+    }
+    $('commentFilter').addEventListener('change', renderComments);
+    $('commentsRefresh').addEventListener('click', () => run(loadComments));
+    $('commentList').addEventListener('click', event => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const id = button.closest('.post').dataset.id;
+      const post = posts.find(item => item.id === id);
+      if (button.dataset.action === 'edit') { editingPostId = id; renderComments(); }
+      else if (button.dataset.action === 'cancel') { editingPostId = null; renderComments(); }
+      else if (button.dataset.action === 'delete') {
+        run(async () => {
+          if (!confirm(`Delete this ${post.type} by ${post.author}?`)) return;
+          await api(URLS.comments, { method: 'DELETE', body: { id } });
+          posts = posts.filter(item => item.id !== id);
+          renderComments();
+          toast('Comment deleted.');
+        });
+      }
+    });
+    $('commentList').addEventListener('submit', event => {
+      const form = event.target.closest('.post-edit');
+      if (!form) return;
+      event.preventDefault();
+      const id = form.closest('.post').dataset.id;
+      run(async () => {
+        const body = { id, author: form.elements.author.value.trim(), text: form.elements.text.value.trim() };
+        const result = await api(URLS.comments, { method: 'PUT', body, admin: true });
+        posts = posts.map(item => item.id === id ? result.post : item);
+        editingPostId = null;
+        renderComments();
+        toast('Comment updated.');
+      });
+    });
+
+    if (password) run(async () => { try { await unlock(password); } catch (error) { lock(); throw error; } });
+  </script>
+</body>
+</html>

@@ -272,7 +272,7 @@
   <main class="shell">
     <section class="trip-head">
       <div><div class="eyebrow">The group trip board</div><h1 id="tripTitle">Crew layover</h1><p class="trip-sub" id="tripSubtitle">A few good ideas from everyone. More welcome.</p></div>
-      <p class="plane-credit"><a href="https://commons.wikimedia.org/wiki/File:OY-KAL_Airbus_A320-232_A320_c_n_2883_-_SAS_(46569721044).jpg" target="_blank" rel="noopener noreferrer">SAS Airbus A320 by Markus Eigenheer</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></p>
+      <p class="plane-credit" id="heroCredit"><a id="heroCreditLink" href="https://commons.wikimedia.org/wiki/File:OY-KAL_Airbus_A320-232_A320_c_n_2883_-_SAS_(46569721044).jpg" target="_blank" rel="noopener noreferrer">SAS Airbus A320 by Markus Eigenheer</a><span id="heroCreditLicense"> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a></span></p>
     </section>
     <section class="destination-picker" aria-labelledby="destinationHeading">
       <h2 id="destinationHeading">Layover destinations</h2>
@@ -381,6 +381,7 @@
     const sessionPostsApiUrl = 'https://trip-board-eta.vercel.app/api/comments';
     const destinationGuidesApiUrl = 'https://trip-board-eta.vercel.app/api/destination-guides';
     const sharedListsApiUrl = 'https://trip-board-eta.vercel.app/api/shared-lists';
+    const siteSettingsApiUrl = 'https://trip-board-eta.vercel.app/api/site-settings';
     const publicTripUrl = 'https://trip-board-eta.vercel.app/';
     const defaultCrew = ['SAS CA 26', '- Inga', '~ Pernille', '~ Samina', '~ Johan', '~ Anna', '~ Maren', '~ Tilde', '~ Charlotte', '- Liviu', '~ Natacha', '~ Joh', '- Giada', '~ My', '- Gonçalo', '~ Alexandru', '~ Jona V', '~ Catalina', '~ Yonaikel', '~ Berta', '~ Ellynor'];
     const defaultDestinations = [
@@ -1529,12 +1530,42 @@
       link.download = 'ca2026-backup.json'; link.click(); URL.revokeObjectURL(link.href);
       showToast('Trip backup downloaded.');
     });
+    function applySiteSettings(settings) {
+      if (!settings) return;
+      const defaults = { title: 'Crew layover', subtitle: 'A few good ideas from everyone. More welcome.' };
+      document.getElementById('tripTitle').textContent = settings.title || defaults.title;
+      document.getElementById('tripSubtitle').textContent = settings.subtitle || defaults.subtitle;
+      const head = document.querySelector('.trip-head');
+      const heroUrl = normalizeWebUrl(settings.heroImageUrl);
+      if (heroUrl) head.style.backgroundImage = `url("${heroUrl.replace(/["\\\n\r]/g, encodeURIComponent)}")`;
+      if (settings.heroImageUrl !== undefined) {
+        const credit = document.getElementById('heroCredit');
+        const link = document.getElementById('heroCreditLink');
+        const hasCustomImage = Boolean(heroUrl);
+        if (hasCustomImage) {
+          document.getElementById('heroCreditLicense').hidden = true;
+          const creditUrl = normalizeWebUrl(settings.heroCreditUrl);
+          link.textContent = settings.heroCreditLabel;
+          if (creditUrl) link.href = creditUrl; else link.removeAttribute('href');
+          credit.hidden = !settings.heroCreditLabel;
+        }
+      }
+    }
+    async function syncSiteSettings() {
+      try {
+        const response = await fetch(siteSettingsApiUrl, { cache: 'no-store' });
+        if (!response.ok) return;
+        const result = await response.json();
+        applySiteSettings(result?.settings);
+      } catch { /* keep the built-in defaults */ }
+    }
     renderDestinationMenu();
     renderDestinationGuide();
     renderSessionDestinationOptions();
     renderSessionPosts();
     renderCrew();
     render();
+    syncSiteSettings();
     syncSharedLists();
     window.setInterval(syncSharedLists, 30000);
     syncDestinationState();
