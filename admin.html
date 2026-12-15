@@ -391,7 +391,7 @@
         run(async () => {
           if (destinations.length <= 1) throw new Error('At least one destination must remain.');
           if (!confirm(`Remove "${destination.name}" from the menu? Its guide stays in storage.`)) return;
-          const result = await api(URLS.guides, { method: 'POST', body: { adminAction: 'deleteDestination', destinationId: id } });
+          const result = await api(URLS.guides, { method: 'POST', body: { adminAction: 'deleteDestination', destinationId: id }, admin: true });
           destinations = result.destinations;
           delete guides[id];
           renderDestinations();

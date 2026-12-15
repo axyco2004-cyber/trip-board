@@ -1,4 +1,4 @@
-const { createHash } = require('node:crypto');
+const { createHash, timingSafeEqual } = require('node:crypto');
 
 const BOARD_KEY = 'ca2026:destination-guides';
 const DESTINATIONS_KEY = 'ca2026:destination-catalog';
@@ -21,7 +21,7 @@ const MAX_ITEM_LENGTH = 2000;
 function setHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Password');
   res.setHeader('Cache-Control', 'no-store');
 }
 
@@ -225,6 +225,15 @@ module.exports = async function handler(req, res) {
         const catalogValue = await redisCommand('GET', DESTINATIONS_KEY);
         const destinations = parseDestinationCatalog(catalogValue);
         if (body.adminAction === 'deleteDestination') {
+          const configured = typeof process.env.CA2026_ADMIN_PASSWORD === 'string'
+            && process.env.CA2026_ADMIN_PASSWORD.length >= 16;
+          if (!configured) return sendError(res, 503, 'Admin access is not configured.');
+          const supplied = req.headers['x-admin-password'];
+          const expectedHash = createHash('sha256').update(process.env.CA2026_ADMIN_PASSWORD).digest();
+          const suppliedHash = createHash('sha256').update(typeof supplied === 'string' ? supplied : '').digest();
+          if (typeof supplied !== 'string' || !timingSafeEqual(expectedHash, suppliedHash)) {
+            return sendError(res, 401, 'Deleting a destination needs the admin password. Use the admin page.');
+          }
           const destinationId = body.destinationId;
           if (typeof destinationId !== 'string' || !destinations.some(destination => destination.id === destinationId)) {
             return sendError(res, 400, 'Choose a valid destination.');
